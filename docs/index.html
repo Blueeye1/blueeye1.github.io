@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EU07 Sheep Driver — 30s Cab Loop</title>
+  <style>
+    :root {
+      --bg: #14191f;
+      --panel: #1e262e;
+      --border: #2f3b47;
+      --text: #eef3f7;
+      --muted: #93a3b1;
+      --accent: #3fb97c;
+      --warn: #ff5a36;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1d2630 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .app {
+      width: 100%;
+      max-width: 860px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+    .viewport {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #10151a;
+      display: block;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #171e25;
+      border-top: 1px solid var(--border);
+    }
+    .phase-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 210px;
+      flex: 1;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex-shrink: 0;
+    }
+    .dot.alert {
+      background: var(--warn);
+      box-shadow: 0 0 10px var(--warn);
+    }
+    .phase-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.86rem;
+      color: var(--muted);
+      min-width: 82px;
+      text-align: right;
+    }
+    button {
+      background: #27333f;
+      color: var(--text);
+      border: 1px solid #3c4d5e;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    button:hover { background: #324150; }
+    button:active { transform: scale(0.97); }
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: #0f1419;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3fb97c, #5cc8ff);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Main SVG Scene: View from the EU07 front cab window looking in at the sheep & desk -->
+    <div class="viewport">
+      <svg id="scene" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated cartoon sheep driving an EU07 locomotive">
+        <defs>
+          <!-- Sky gradient visible through cab side windows -->
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#69b7e8" />
+            <stop offset="100%" stop-color="#c9e9f8" />
+          </linearGradient>
+          <!-- Desk top metallic green-grey gradient (classic EU07 cab palette) -->
+          <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#63746e" />
+            <stop offset="100%" stop-color="#485651" />
+          </linearGradient>
+          <!-- Glass sheen across the front cab window -->
+          <linearGradient id="glassSheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14" />
+            <stop offset="35%" stop-color="#ffffff" stop-opacity="0.02" />
+            <stop offset="100%" stop-color="#a8d8ff" stop-opacity="0.08" />
+          </linearGradient>
+          <!-- CA/SHP warning lamp glow -->
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffdd55" stop-opacity="1" />
+            <stop offset="55%" stop-color="#ff4b2b" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#ff4b2b" stop-opacity="0" />
+          </radialGradient>
+          <!-- Clip paths for left and right side windows -->
+          <clipPath id="winLeftClip"><rect x="46" y="70" width="136" height="190" rx="14" /></clipPath>
+          <clipPath id="winRightClip"><rect x="618" y="70" width="136" height="190" rx="14" /></clipPath>
+        </defs>
+
+        <!-- 1. CAB INTERIOR BACKDROP -->
+        <rect width="800" height="500" fill="#3a4743" />
+        <!-- Interior ceiling panel -->
+        <path d="M0,0 L800,0 L760,65 L40,65 Z" fill="#4f5f5a" />
+        <!-- Back cab bulkhead wall -->
+        <rect x="195" y="65" width="410" height="245" fill="#70827a" />
+        <rect x="215" y="82" width="370" height="225" rx="8" fill="#63746d" stroke="#4f5f58" stroke-width="3" />
+        <!-- Subtle cab ceiling lamp -->
+        <ellipse cx="400" cy="36" rx="42" ry="10" fill="#dfe9e3" opacity="0.7" />
+        <!-- Cab number plate -->
+        <rect x="355" y="96" width="90" height="24" rx="4" fill="#2b3330" stroke="#99aba3" stroke-width="1.5" />
+        <text x="400" y="113" text-anchor="middle" fill="#e6f0eb" font-size="12" font-weight="700" letter-spacing="1">EU07</text>
+
+        <!-- 2. SIDE WINDOWS WITH PASSING SCENERY & CATENARY POLES -->
+        <!-- Left side window -->
+        <g clip-path="url(#winLeftClip)">
+          <rect x="46" y="70" width="136" height="190" fill="url(#sky)" />
+          <path d="M40,210 Q110,185 190,205 L190,265 L40,265 Z" fill="#5e9c63" />
+          <!-- Overhead catenary wire -->
+          <line x1="40" y1="125" x2="190" y2="125" stroke="#2d3a42" stroke-width="2" />
+          <line x1="40" y1="115" x2="190" y2="115" stroke="#2d3a42" stroke-width="1" stroke-dasharray="6 4" />
+          <g id="scenery-left"></g>
+        </g>
+        <rect x="46" y="70" width="136" height="190" rx="14" fill="none" stroke="#242c2a" stroke-width="8" />
+
+        <!-- Right side window -->
+        <g clip-path="url(#winRightClip)">
+          <rect x="618" y="70" width="136" height="190" fill="url(#sky)" />
+          <path d="M610,205 Q690,185 760,210 L760,265 L610,265 Z" fill="#5e9c63" />
+          <!-- Overhead catenary wire -->
+          <line x1="610" y1="125" x2="760" y2="125" stroke="#2d3a42" stroke-width="2" />
+          <line x1="610" y1="115" x2="760" y2="115" stroke="#2d3a42" stroke-width="1" stroke-dasharray="6 4" />
+          <g id="scenery-right"></g>
+        </g>
+        <rect x="618" y="70" width="136" height="190" rx="14" fill="none" stroke="#242c2a" stroke-width="8" />
+
+        <!-- 3. ANTHROPOMORPHIC SHEEP DRIVER (seated behind desk, facing viewer) -->
+        <g id="sheep">
+          <!-- Driver seat backrest -->
+          <rect x="330" y="190" width="140" height="125" rx="22" fill="#3a2c26" stroke="#251b17" stroke-width="3" />
+
+          <!-- Sheep torso wearing classic dark-navy railway uniform jacket -->
+          <g id="sheep-body">
+            <path d="M332,320 C332,250 356,232 400,232 C444,232 468,250 468,320 Z" fill="#233349" stroke="#162130" stroke-width="3" />
+            <!-- Fluffy wool chest tuft peeking at collar -->
+            <circle cx="400" cy="245" r="15" fill="#f7f4eb" />
+            <circle cx="389" cy="243" r="11" fill="#f7f4eb" />
+            <circle cx="411" cy="243" r="11" fill="#f7f4eb" />
+            <!-- Uniform lapels & tie -->
+            <polygon points="376,236 400,275 385,280 365,244" fill="#2d425e" />
+            <polygon points="424,236 400,275 415,280 435,244" fill="#2d425e" />
+            <polygon points="396,254 404,254 406,294 400,302 394,294" fill="#a82c2c" />
+            <!-- Gold jacket buttons -->
+            <circle cx="382" cy="292" r="3.5" fill="#e6be53" />
+            <circle cx="418" cy="292" r="3.5" fill="#e6be53" />
+          </g>
+
+          <!-- Sheep Head (bobs & glances subtly) -->
+          <g id="sheep-head">
+            <!-- Fluffy wool halo behind head -->
+            <g fill="#f7f4eb" stroke="#d8d1c2" stroke-width="2">
+              <circle cx="364" cy="178" r="22" />
+              <circle cx="436" cy="178" r="22" />
+              <circle cx="360" cy="204" r="20" />
+              <circle cx="440" cy="204" r="20" />
+              <circle cx="400" cy="160" r="26" />
+            </g>
+            <!-- Cute drooping ears -->
+            <ellipse id="ear-l" cx="344" cy="194" rx="22" ry="11" transform="rotate(-18 344 194)" fill="#3b3c42" stroke="#232428" stroke-width="2.5" />
+            <ellipse id="ear-r" cx="456" cy="194" rx="22" ry="11" transform="rotate(18 456 194)" fill="#3b3c42" stroke="#232428" stroke-width="2.5" />
+            <!-- Charcoal sheep face -->
+            <ellipse cx="400" cy="198" rx="40" ry="43" fill="#41434a" stroke="#25262b" stroke-width="3" />
+            <!-- Fluffy wool bangs on forehead -->
+            <g fill="#f7f4eb">
+              <circle cx="384" cy="162" r="14" />
+              <circle cx="400" cy="158" r="16" />
+              <circle cx="416" cy="162" r="14" />
+            </g>
+            <!-- Eyes (with pupils that track controls & blink) -->
+            <g id="eyes">
+              <ellipse cx="384" cy="192" rx="8.5" ry="9.5" fill="#ffffff" />
+              <ellipse cx="416" cy="192" rx="8.5" ry="9.5" fill="#ffffff" />
+              <circle id="pupil-l" cx="384" cy="194" r="4.2" fill="#18191c" />
+              <circle id="pupil-r" cx="416" cy="194" r="4.2" fill="#18191c" />
+              <circle cx="386" cy="191" r="1.6" fill="#ffffff" />
+              <circle cx="418" cy="191" r="1.6" fill="#ffffff" />
+            </g>
+            <!-- Blinking eyelids (hidden except during blink) -->
+            <g id="eyelids" opacity="0">
+              <path d="M375,193 Q384,199 393,193" fill="none" stroke="#25262b" stroke-width="3" stroke-linecap="round" />
+              <path d="M407,193 Q416,199 425,193" fill="none" stroke="#25262b" stroke-width="3" stroke-linecap="round" />
+            </g>
+            <!-- Nose & cheerful smile -->
+            <path d="M393,213 L400,220 L407,213" fill="none" stroke="#202124" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M400,220 L400,226 M391,226 Q400,232 409,226" fill="none" stroke="#202124" stroke-width="2.5" stroke-linecap="round" />
+
+            <!-- Rail Driver Cap (Polish PKP-inspired navy cap with gold band) -->
+            <g transform="translate(400, 147)">
+              <path d="M-40,5 C-44,-18 -24,-26 0,-26 C24,-26 44,-18 40,5 Z" fill="#1d2b3e" stroke="#111924" stroke-width="2.5" />
+              <rect x="-36" y="-2" width="72" height="7" rx="2" fill="#e6be53" />
+              <!-- Cap visor -->
+              <path d="M-38,5 Q0,18 38,5 Q0,11 -38,5 Z" fill="#131a24" />
+              <!-- Tiny winged-wheel emblem -->
+              <circle cx="0" cy="-12" r="4.5" fill="#e6be53" />
+              <path d="M-12,-12 L-5,-12 M5,-12 L12,-12" stroke="#e6be53" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </g>
+        </g>
+
+        <!-- 4. EU07 DRIVER'S DESK (Foreground) -->
+        <g id="desk">
+          <!-- Main sloped desk body -->
+          <polygon points="30,485 75,305 725,305 770,485" fill="url(#deskTop)" stroke="#2c3532" stroke-width="4" />
+          <!-- Front lip / bevel -->
+          <rect x="25" y="458" width="750" height="32" rx="6" fill="#3a4541" stroke="#252d2a" stroke-width="3" />
+
+          <!-- A. INSTRUMENT CLUSTER (Speedometer, Ammeter, Brake Pressure) -->
+          <g transform="translate(305, 314)">
+            <rect x="0" y="0" width="190" height="62" rx="10" fill="#2a3330" stroke="#1d2422" stroke-width="3" />
+            <!-- Speedometer (km/h) -->
+            <g transform="translate(36, 31)">
+              <circle r="23" fill="#f3f5f2" stroke="#1c2220" stroke-width="2.5" />
+              <path d="M-15,11 A18,18 0 1,1 15,11" fill="none" stroke="#9aa6a0" stroke-width="2" />
+              <text y="14" text-anchor="middle" font-size="7" font-weight="700" fill="#333">km/h</text>
+              <line id="needle-speed" x1="0" y1="3" x2="0" y2="-17" stroke="#d93829" stroke-width="2.4" stroke-linecap="round" />
+              <circle r="3" fill="#222" />
+            </g>
+            <!-- Ammeter (A) -->
+            <g transform="translate(95, 31)">
+              <circle r="23" fill="#f3f5f2" stroke="#1c2220" stroke-width="2.5" />
+              <path d="M-15,11 A18,18 0 1,1 15,11" fill="none" stroke="#9aa6a0" stroke-width="2" />
+              <path d="M10,-14 A18,18 0 0,1 15,11" fill="none" stroke="#e0533c" stroke-width="2.5" />
+              <text y="14" text-anchor="middle" font-size="7" font-weight="700" fill="#333">A</text>
+              <line id="needle-amps" x1="0" y1="3" x2="0" y2="-17" stroke="#1d6fd9" stroke-width="2.4" stroke-linecap="round" />
+              <circle r="3" fill="#222" />
+            </g>
+            <!-- Brake Cylinder Pressure (bar) -->
+            <g transform="translate(154, 31)">
+              <circle r="23" fill="#f3f5f2" stroke="#1c2220" stroke-width="2.5" />
+              <path d="M-15,11 A18,18 0 1,1 15,11" fill="none" stroke="#9aa6a0" stroke-width="2" />
+              <text y="14" text-anchor="middle" font-size="7" font-weight="700" fill="#333">BAR</text>
+              <line id="needle-brake" x1="0" y1="3" x2="0" y2="-17" stroke="#d98a1c" stroke-width="2.4" stroke-linecap="round" />
+              <circle r="3" fill="#222" />
+            </g>
+          </g>
+
+          <!-- B. FV4a TRAIN BRAKE LEVER (Left side of desk) -->
+          <g id="brake-unit" transform="translate(168, 385)">
+            <ellipse cx="0" cy="4" rx="46" ry="26" fill="#323b38" stroke="#1f2624" stroke-width="3" />
+            <!-- Notched brass quadrant -->
+            <path d="M-34,-8 A38,24 0 0,1 34,-8" fill="none" stroke="#b89d56" stroke-width="4" stroke-dasharray="5 5" />
+            <circle cx="0" cy="0" r="14" fill="#525f5b" stroke="#222" stroke-width="2.5" />
+            <!-- Pivoting FV4a handle (rotated via JS) -->
+            <g id="brake-lever">
+              <rect x="-5" y="-56" width="10" height="56" rx="4" fill="#25292c" stroke="#111" stroke-width="2" />
+              <ellipse cx="0" cy="-58" rx="11" ry="7" fill="#c9382b" stroke="#7d1f17" stroke-width="2" />
+            </g>
+            <text y="42" text-anchor="middle" font-size="10" font-weight="700" fill="#cfd9d5">BRAKE FV4a</text>
+          </g>
+
+          <!-- C. VIGILANCE BUTTON (CA/SHP) + FLASHING INDICATOR LAMP -->
+          <g id="vigilance-unit" transform="translate(278, 412)">
+            <rect x="-32" y="-26" width="64" height="48" rx="8" fill="#2c3532" stroke="#1c2220" stroke-width="2.5" />
+            <!-- Warning lamp glow halo (animated when alert active) -->
+            <circle id="ca-glow" cx="0" cy="-12" r="24" fill="url(#lampGlow)" opacity="0" />
+            <!-- Indicator dome -->
+            <circle id="ca-lamp" cx="0" cy="-12" r="8.5" fill="#59221d" stroke="#1c2220" stroke-width="2" />
+            <!-- Pushable vigilance button -->
+            <g id="ca-btn-cap">
+              <circle cx="0" cy="9" r="11" fill="#1e2422" />
+              <circle cx="0" cy="7" r="8.5" fill="#d9c64a" stroke="#75681c" stroke-width="1.8" />
+            </g>
+            <text y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#cfd9d5">CA / SHP</text>
+          </g>
+
+          <!-- D. THROTTLE WHEEL (Nastawnik jazdy — iconic EU07 master controller) -->
+          <g id="throttle-unit" transform="translate(515, 396)">
+            <!-- Console pedestal -->
+            <ellipse cx="0" cy="6" rx="54" ry="30" fill="#323b38" stroke="#1f2624" stroke-width="3" />
+            <!-- Rotating wheel group -->
+            <g id="throttle-wheel">
+              <circle cx="0" cy="0" r="42" fill="none" stroke="#1f2428" stroke-width="8" />
+              <circle cx="0" cy="0" r="42" fill="none" stroke="#424c54" stroke-width="3" />
+              <!-- Spokes -->
+              <line x1="-38" y1="0" x2="38" y2="0" stroke="#2c3338" stroke-width="5" />
+              <line x1="0" y1="-38" x2="0" y2="38" stroke="#2c3338" stroke-width="5" />
+              <circle cx="0" cy="0" r="11" fill="#525f5b" stroke="#1c2124" stroke-width="2.5" />
+              <!-- Vertical grip knob on rim (starts at bottom-left = 0) -->
+              <circle id="throttle-knob" cx="0" cy="40" r="8.5" fill="#181c1f" stroke="#75848c" stroke-width="2" />
+            </g>
+            <text y="55" text-anchor="middle" font-size="10" font-weight="700" fill="#cfd9d5">THROTTLE</text>
+          </g>
+
+          <!-- E. SHUNT LEVER (Nastawnik bocznikowania) -->
+          <g id="shunt-unit" transform="translate(632, 386)">
+            <rect x="-20" y="-36" width="40" height="72" rx="10" fill="#323b38" stroke="#1f2624" stroke-width="3" />
+            <!-- Slotted track -->
+            <rect x="-5" y="-26" width="10" height="52" rx="5" fill="#151a18" />
+            <!-- Moving shunt handle (translated via JS along slot) -->
+            <g id="shunt-lever">
+              <rect x="-12" y="-5" width="24" height="10" rx="4" fill="#8f9c97" stroke="#232927" stroke-width="2" />
+              <circle cx="0" cy="0" r="9" fill="#2c7ab8" stroke="#164266" stroke-width="2" />
+            </g>
+            <text y="50" text-anchor="middle" font-size="10" font-weight="700" fill="#cfd9d5">SHUNT</text>
+          </g>
+        </g>
+
+        <!-- 5. SHEEP ARMS & HOOVES (Rendered over desk so hooves grip controls cleanly) -->
+        <g id="sheep-arms">
+          <!-- Left arm (viewer's left — handles Brake & CA/SHP) -->
+          <path id="arm-left-sleeve" d="M342,276 Q250,330 220,370" fill="none" stroke="#233349" stroke-width="22" stroke-linecap="round" />
+          <path id="arm-left-wool" d="M342,276 Q250,330 220,370" fill="none" stroke="#f7f4eb" stroke-width="10" stroke-linecap="round" stroke-dasharray="1 999" />
+          <g id="hoof-left">
+            <ellipse cx="0" cy="0" rx="13" ry="10" fill="#383a40" stroke="#1b1c20" stroke-width="2.5" />
+            <line x1="0" y1="2" x2="0" y2="10" stroke="#1b1c20" stroke-width="2" />
+          </g>
+
+          <!-- Right arm (viewer's right — handles Throttle, Shunt & CA/SHP during braking) -->
+          <path id="arm-right-sleeve" d="M458,276 Q500,330 515,396" fill="none" stroke="#233349" stroke-width="22" stroke-linecap="round" />
+          <g id="hoof-right">
+            <ellipse cx="0" cy="0" rx="13" ry="10" fill="#383a40" stroke="#1b1c20" stroke-width="2.5" />
+            <line x1="0" y1="2" x2="0" y2="10" stroke="#1b1c20" stroke-width="2" />
+          </g>
+        </g>
+
+        <!-- 6. CAB FRONT WINDOW FRAME & GLASS OVERLAY -->
+        <g pointer-events="none">
+          <!-- Subtle moving reflection streaks across cab windshield -->
+          <g id="glass-reflect" opacity="0.12"></g>
+          <rect x="10" y="10" width="780" height="480" rx="22" fill="url(#glassSheen)" />
+          <!-- Parked windshield wiper at top-left -->
+          <line x1="85" y1="18" x2="185" y2="115" stroke="#151a1d" stroke-width="5" stroke-linecap="round" opacity="0.65" />
+          <line x1="158" y1="90" x2="215" y2="144" stroke="#151a1d" stroke-width="7" stroke-linecap="round" opacity="0.7" />
+          <!-- Heavy EU07 rubber window gasket border -->
+          <rect x="8" y="8" width="784" height="484" rx="22" fill="none" stroke="#1b2126" stroke-width="18" />
+          <rect x="17" y="17" width="766" height="466" rx="16" fill="none" stroke="#3c4952" stroke-width="2.5" opacity="0.6" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Loop Progress Bar -->
+    <div class="bar-track"><div id="progress" class="bar-fill"></div></div>
+
+    <!-- Minimal Bottom HUD -->
+    <footer class="hud">
+      <div class="phase-wrap">
+        <span id="status-dot" class="dot"></span>
+        <span id="phase-label" class="phase-text">Throttle Increase</span>
+      </div>
+      <div class="controls">
+        <span id="timer" class="timer">00.0s / 30.0s</span>
+        <button id="toggle-btn" type="button">Pause</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const LOOP = 30.0; // Exact 30-second looping sequence
+
+      // Four CA/SHP vigilance alerts: { warnStart, pressTime, arm }
+      const ALERTS = [
+        { warnStart: 3.1, pressTime: 4.3, arm: 'left' },
+        { warnStart: 9.5, pressTime: 10.7, arm: 'left' },
+        { warnStart: 16.7, pressTime: 17.9, arm: 'left' },
+        { warnStart: 22.9, pressTime: 24.1, arm: 'right' }
+      ];
+
+      // DOM References
+      const el = id => document.getElementById(id);
+      const sceneryL = el('scenery-left');
+      const sceneryR = el('scenery-right');
+      const glassReflect = el('glass-reflect');
+      const sheepHead = el('sheep-head');
+      const pupilL = el('pupil-l');
+      const pupilR = el('pupil-r');
+      const eyelids = el('eyelids');
+      const needleSpeed = el('needle-speed');
+      const needleAmps = el('needle-amps');
+      const needleBrake = el('needle-brake');
+      const throttleWheel = el('throttle-wheel');
+      const shuntLever = el('shunt-lever');
+      const brakeLever = el('brake-lever');
+      const caLamp = el('ca-lamp');
+      const caGlow = el('ca-glow');
+      const caBtnCap = el('ca-btn-cap');
+      const armLeft = el('arm-left-sleeve');
+      const hoofLeft = el('hoof-left');
+      const armRight = el('arm-right-sleeve');
+      const hoofRight = el('hoof-right');
+      const phaseLabel = el('phase-label');
+      const statusDot = el('status-dot');
+      const timerEl = el('timer');
+      const progressEl = el('progress');
+      const toggleBtn = el('toggle-btn');
+
+      // Helpers
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smooth = (t) => {
+        t = clamp(t, 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const rangeSmooth = (t, t0, t1) => smooth((t - t0) / (t1 - t0));
+
+      // Build reusable catenary poles for both side windows
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      function createPoleGroup(parent, count) {
+        const items = [];
+        for (let i = 0; i < count; i++) {
+          const g = document.createElementNS(SVG_NS, 'g');
+          // Mast + catenary bracket arm
+          g.innerHTML =
+            '<rect x="-3" y="88" width="6" height="175" fill="#3c4c54" />' +
+            '<line x1="-14" y1="115" x2="14" y2="115" stroke="#3c4c54" stroke-width="3" />' +
+            '<circle cx="0" cy="115" r="3" fill="#232e33" />';
+          parent.appendChild(g);
+          items.push(g);
+        }
+        return items;
+      }
+      const polesL = createPoleGroup(sceneryL, 3);
+      const polesR = createPoleGroup(sceneryR, 3);
+
+      // Subtle passing reflection bars on front glass
+      const streaks = [];
+      for (let i = 0; i < 3; i++) {
+        const r = document.createElementNS(SVG_NS, 'rect');
+        r.setAttribute('y', '20');
+        r.setAttribute('width', '28');
+        r.setAttribute('height', '460');
+        r.setAttribute('fill', '#ffffff');
+        r.setAttribute('transform', 'skewX(-18)');
+        glassReflect.appendChild(r);
+        streaks.push(r);
+      }
+
+      // Compute locomotive state at time t (0..30s)
+      function getState(t) {
+        let throttle = 0;      // 0..1
+        let shunt = 0;         // 0..1
+        let brake = 0;         // 0..1 (0=release, 0.55=service, 1=full)
+        let speed = 0;         // km/h (0..120)
+        let amps = 0;          // 0..600 A
+        let brakeBar = 0;      // 0..5 bar
+        let phase = '';
+
+        if (t < 6) {
+          // 0-6s: Throttle increase
+          const p = rangeSmooth(t, 0.3, 5.7);
+          throttle = p;
+          speed = lerp(0, 58, p * p * 0.4 + p * 0.6);
+          amps = lerp(0, 480, smooth(t / 3.5));
+          phase = 'Throttle Increase';
+        } else if (t < 12) {
+          // 6-12s: Shunt lever increase
+          const p = rangeSmooth(t, 6.2, 11.6);
+          throttle = 1;
+          shunt = p;
+          speed = lerp(58, 108, p);
+          amps = 480 + 75 * Math.sin(p * Math.PI);
+          phase = 'Shunt Lever Increase';
+        } else if (t < 16) {
+          // 12-16s: Shunt decrease
+          const p = rangeSmooth(t, 12.2, 15.7);
+          throttle = 1;
+          shunt = 1 - p;
+          speed = lerp(108, 112, p);
+          amps = lerp(480, 350, p);
+          phase = 'Shunt Lever Decrease';
+        } else if (t < 20) {
+          // 16-20s: Throttle off (coasting)
+          const p = rangeSmooth(t, 16.2, 19.6);
+          throttle = 1 - p;
+          speed = lerp(112, 104, p);
+          amps = lerp(350, 0, rangeSmooth(t, 16.2, 18.8));
+          phase = 'Throttle Off (Coasting)';
+        } else if (t < 25) {
+          // 20-25s: Brake on (service brake)
+          const p = rangeSmooth(t, 20.1, 21.4);
+          const decel = rangeSmooth(t, 20.0, 25.0);
+          brake = lerp(0, 0.55, p);
+          speed = lerp(104, 42, decel);
+          brakeBar = lerp(0, 2.8, p);
+          phase = 'Brake On (Service)';
+        } else if (t < 28) {
+          // 25-28s: Brake full (stop)
+          const p = rangeSmooth(t, 25.0, 25.9);
+          const decel = rangeSmooth(t, 25.0, 27.9);
+          brake = lerp(0.55, 1.0, p);
+          speed = lerp(42, 0, decel);
+          brakeBar = lerp(2.8, 4.6, p);
+          phase = 'Brake Full (Stopping)';
+        } else {
+          // 28-30s: Brake release / ready for next loop
+          const p = rangeSmooth(t, 28.2, 29.7);
+          brake = lerp(1.0, 0, p);
+          speed = 0;
+          brakeBar = lerp(4.6, 0, p);
+          phase = 'Brake Release — Ready';
+        }
+
+        return { throttle, shunt, brake, speed, amps, brakeBar, phase };
+      }
+
+      // Draw a smooth cartoon arm from shoulder (sx,sy) to target hoof (tx,ty)
+      function updateArm(pathEl, hoofEl, sx, sy, tx, ty, bendDir) {
+        const mx = (sx + tx) * 0.5 + bendDir * 24;
+        const my = (sy + ty) * 0.5 + 26;
+        pathEl.setAttribute('d', `M${sx},${sy} Q${mx.toFixed(1)},${my.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`);
+        hoofEl.setAttribute('transform', `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+      }
+
+      // Animation state
+      let playing = true;
+      let simTime = 0;
+      let scrollDist = 0;
+      let lastTs = null;
+
+      toggleBtn.addEventListener('click', () => {
+        playing = !playing;
+        toggleBtn.textContent = playing ? 'Pause' : 'Play';
+        if (playing) lastTs = performance.now();
+      });
+
+      function render(ts) {
+        if (lastTs === null) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (playing) {
+          simTime = (simTime + dt) % LOOP;
+        }
+
+        const st = getState(simTime);
+
+        // Advance scenery proportional to train speed
+        if (playing) {
+          scrollDist = (scrollDist + st.speed * dt * 3.8) % 240;
+        }
+        polesL.forEach((p, i) => {
+          const x = 195 - ((scrollDist + i * 80) % 240);
+          p.setAttribute('transform', `translate(${x.toFixed(1)}, 0)`);
+        });
+        polesR.forEach((p, i) => {
+          const x = 605 + ((scrollDist + i * 80) % 240);
+          p.setAttribute('transform', `translate(${x.toFixed(1)}, 0)`);
+        });
+        streaks.forEach((s, i) => {
+          const x = ((scrollDist * 2.2 + i * 320) % 960) - 80;
+          s.setAttribute('x', x.toFixed(1));
+          s.setAttribute('opacity', st.speed > 5 ? '0.9' : '0');
+        });
+
+        // Update Desk Controls
+        // 1. Throttle wheel rotates 0° -> 225°
+        const wheelDeg = st.throttle * 225;
+        throttleWheel.setAttribute('transform', `rotate(${wheelDeg.toFixed(1)})`);
+        const wheelRad = (wheelDeg + 90) * Math.PI / 180;
+        const throttleGrip = {
+          x: 515 + Math.cos(wheelRad) * 40,
+          y: 396 + Math.sin(wheelRad) * 40
+        };
+
+        // 2. Shunt lever slides from y=+20 (0) up to y=-20 (Max)
+        const shuntY = lerp(20, -20, st.shunt);
+        shuntLever.setAttribute('transform', `translate(0, ${shuntY.toFixed(1)})`);
+        const shuntGrip = { x: 632, y: 386 + shuntY };
+
+        // 3. FV4a brake lever pivots from -38° (release) to +52° (full)
+        const brakeDeg = lerp(-38, 52, st.brake);
+        brakeLever.setAttribute('transform', `rotate(${brakeDeg.toFixed(1)})`);
+        const brakeRad = (brakeDeg - 90) * Math.PI / 180;
+        const brakeGrip = {
+          x: 168 + Math.cos(brakeRad) * 56,
+          y: 385 + Math.sin(brakeRad) * 56
+        };
+
+        // 4. Gauges (-125° to +125° sweep)
+        needleSpeed.setAttribute('transform', `rotate(${(-125 + (st.speed / 120) * 250).toFixed(1)})`);
+        needleAmps.setAttribute('transform', `rotate(${(-125 + (st.amps / 600) * 250).toFixed(1)})`);
+        needleBrake.setAttribute('transform', `rotate(${(-125 + (st.brakeBar / 5) * 250).toFixed(1)})`);
+
+        // 5. Vigilance (CA/SHP) Alerts & Button Press Logic
+        let caFlashing = false;
+        let caPressed = false;
+        let vigLeftBlend = 0;
+        let vigRightBlend = 0;
+
+        for (const a of ALERTS) {
+          if (simTime >= a.warnStart && simTime < a.pressTime) {
+            caFlashing = true;
+          }
+          // Smooth reach to CA/SHP button around pressTime
+          const dtPress = simTime - a.pressTime;
+          if (dtPress > -0.35 && dtPress < 0.55) {
+            let reach = 0;
+            if (dtPress < 0) reach = smooth((dtPress + 0.35) / 0.35);
+            else if (dtPress < 0.2) { reach = 1; caPressed = true; }
+            else reach = 1 - smooth((dtPress - 0.2) / 0.35);
+
+            if (a.arm === 'left') vigLeftBlend = Math.max(vigLeftBlend, reach);
+            else vigRightBlend = Math.max(vigRightBlend, reach);
+          }
+        }
+
+        const flashOn = caFlashing && Math.floor(simTime * 8) % 2 === 0;
+        caLamp.setAttribute('fill', flashOn ? '#ff4b2b' : (caFlashing ? '#9e2b1b' : '#59221d'));
+        caGlow.setAttribute('opacity', flashOn ? '0.95' : '0');
+        caBtnCap.setAttribute('transform', caPressed ? 'translate(0, 3)' : 'translate(0, 0)');
+
+        // 6. Compute Natural Sheep Hoof Targets
+        const restLeft = { x: 242, y: 345 };
+        const restRight = { x: 486, y: 355 };
+        const vigPos = { x: 278, y: 418 };
+
+        // Left hand: rests during throttle/shunt, grips brake during 19.6s–30s
+        let brakeBlend = 0;
+        if (simTime >= 19.6 && simTime < 29.7) {
+          brakeBlend = Math.min(rangeSmooth(simTime, 19.6, 20.1), 1 - rangeSmooth(simTime, 29.4, 29.9));
+        }
+        let lx = lerp(restLeft.x, brakeGrip.x, brakeBlend);
+        let ly = lerp(restLeft.y, brakeGrip.y, brakeBlend);
+        lx = lerp(lx, vigPos.x, vigLeftBlend);
+        ly = lerp(ly, vigPos.y, vigLeftBlend);
+
+        // Right hand: throttle (0–6s), shunt (6–16s), throttle (16–20s), rest (20–30s)
+        let rx = restRight.x;
+        let ry = restRight.y;
+        if (simTime < 6.0) {
+          const b = rangeSmooth(simTime, 0, 0.35);
+          rx = lerp(restRight.x, throttleGrip.x, b);
+          ry = lerp(restRight.y, throttleGrip.y, b);
+        } else if (simTime < 16.0) {
+          const toShunt = rangeSmooth(simTime, 5.8, 6.4);
+          rx = lerp(throttleGrip.x, shuntGrip.x, toShunt);
+          ry = lerp(throttleGrip.y, shuntGrip.y, toShunt);
+        } else if (simTime < 20.2) {
+          const toThrot = rangeSmooth(simTime, 15.8, 16.4);
+          const toRest = rangeSmooth(simTime, 19.7, 20.2);
+          rx = lerp(lerp(shuntGrip.x, throttleGrip.x, toThrot), restRight.x, toRest);
+          ry = lerp(lerp(shuntGrip.y, throttleGrip.y, toThrot), restRight.y, toRest);
+        }
+        rx = lerp(rx, vigPos.x, vigRightBlend);
+        ry = lerp(ry, vigPos.y, vigRightBlend);
+
+        updateArm(armLeft, hoofLeft, 342, 276, lx, ly, -1);
+        updateArm(armRight, hoofRight, 458, 276, rx, ry, 1);
+
+        // 7. Sheep Head Bobbing, Glance & Occasional Blink
+        const vib = (st.speed / 110) * Math.sin(simTime * 22) * 1.8;
+        const sway = Math.sin(simTime * 1.4) * 2.5;
+        sheepHead.setAttribute('transform', `translate(${sway.toFixed(1)}, ${vib.toFixed(1)})`);
+
+        // Pupils glance toward active control or flashing vigilance lamp
+        let lookX = 0, lookY = 1;
+        if (caFlashing || vigLeftBlend > 0.1 || vigRightBlend > 0.1) { lookX = -3.2; lookY = 3.2; }
+        else if (simTime >= 6 && simTime < 16) { lookX = 3.2; lookY = 2.2; }
+        else if (simTime >= 20 && simTime < 28) { lookX = -2.8; lookY = 2.4; }
+        else if (simTime < 6 || (simTime >= 16 && simTime < 20)) { lookX = 1.8; lookY = 2.4; }
+
+        pupilL.setAttribute('cx', (384 + lookX).toFixed(1));
+        pupilL.setAttribute('cy', (193 + lookY).toFixed(1));
+        pupilR.setAttribute('cx', (416 + lookX).toFixed(1));
+        pupilR.setAttribute('cy', (193 + lookY).toFixed(1));
+
+        // Quick blink every ~4.5 seconds
+        const blink = (simTime % 4.5) > 4.36;
+        eyelids.setAttribute('opacity', blink ? '1' : '0');
+
+        // 8. Update Bottom HUD
+        phaseLabel.textContent = caFlashing ? `${st.phase} • CA/SHP Alert!` : st.phase;
+        statusDot.classList.toggle('alert', caFlashing);
+        timerEl.textContent = `${simTime.toFixed(1).padStart(4, '0')}s / 30.0s`;
+        progressEl.style.width = `${(simTime / LOOP) * 100}%`;
+
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
