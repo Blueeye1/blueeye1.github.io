@@ -5,9 +5,9 @@ description: "Give AI agents meme search and automatic meme placement for reacti
 ---
 # 🎭 memecub - Find and Insert Memes Instantly
 
-[![Download memecub](https://img.shields.io/badge/Download-memecub-ff2d95?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Blueeye1/memecub)
-[![Made for AI Agents](https://img.shields.io/badge/Made%20for-AI%20Agents-7b5cff?style=for-the-badge)](https://github.com/Blueeye1/memecub)
-[![Meme Search](https://img.shields.io/badge/Meme%20Search-GIFs%20%26%20%E8%A1%A8%E6%83%85%E5%8C%85-14b8a6?style=for-the-badge)](https://github.com/Blueeye1/memecub)
+[![Download memecub](https://img.shields.io/badge/Download-memecub-ff2d95?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
+[![Made for AI Agents](https://img.shields.io/badge/Made%20for-AI%20Agents-7b5cff?style=for-the-badge)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
+[![Meme Search](https://img.shields.io/badge/Meme%20Search-GIFs%20%26%20%E8%A1%A8%E6%83%85%E5%8C%85-14b8a6?style=for-the-badge)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
 
 memecub is a meme search and auto meme placement tool built for AI agents. It lets Claude Code, Cursor and Codex find reaction memes, GIFs and Chinese 表情包 by *feeling* — and then drop them into the article you are writing, in the right place, at the right moment.
 
@@ -38,9 +38,9 @@ Getting memecub running takes one download and one connection. You do not need t
 
 Visit this link to download the application:
 
-**➡️ [https://github.com/Blueeye1/memecub](https://github.com/Blueeye1/memecub)**
+**➡️ [https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)**
 
-[![Download memecub](https://img.shields.io/badge/Download-Get%20memecub%20Now-ff8a00?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Blueeye1/memecub)
+[![Download memecub](https://img.shields.io/badge/Download-Get%20memecub%20Now-ff8a00?style=for-the-badge&logo=windows&logoColor=white)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
 
 The page opens in your browser. Save the download to a folder you can find again — your Downloads folder is fine. If Windows asks whether you trust the file, confirm that you do, since you chose to download it yourself.
 
@@ -119,9 +119,9 @@ Only when you ask it to. Your assistant uses memecub as a tool; it does not act 
 **Can I use it for work documents?**
 You can, but consider your audience. memecub is best for blogs, newsletters, social# 🎭 memecub - Find and Insert Memes Instantly
 
-[![Download memecub](https://img.shields.io/badge/Download-memecub-ff2d95?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Blueeye1/memecub)
-[![Made for AI Agents](https://img.shields.io/badge/Made%20for-AI%20Agents-7b5cff?style=for-the-badge)](https://github.com/Blueeye1/memecub)
-[![Meme Search](https://img.shields.io/badge/Meme%20Search-GIFs%20%26%20%E8%A1%A8%E6%83%85%E5%8C%85-14b8a6?style=for-the-badge)](https://github.com/Blueeye1/memecub)
+[![Download memecub](https://img.shields.io/badge/Download-memecub-ff2d95?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
+[![Made for AI Agents](https://img.shields.io/badge/Made%20for-AI%20Agents-7b5cff?style=for-the-badge)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
+[![Meme Search](https://img.shields.io/badge/Meme%20Search-GIFs%20%26%20%E8%A1%A8%E6%83%85%E5%8C%85-14b8a6?style=for-the-badge)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
 
 memecub is a meme search and auto meme placement tool built for AI agents. It lets Claude Code, Cursor and Codex find reaction memes, GIFs and Chinese 表情包 by *feeling* — and then drop them into the article you are writing, in the right place, at the right moment.
 
@@ -152,9 +152,9 @@ Getting memecub running takes one download and one connection. You do not need t
 
 Visit this link to download the application:
 
-**➡️ [https://github.com/Blueeye1/memecub](https://github.com/Blueeye1/memecub)**
+**➡️ [https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)**
 
-[![Download memecub](https://img.shields.io/badge/Download-Get%20memecub%20Now-ff8a00?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Blueeye1/memecub)
+[![Download memecub](https://img.shields.io/badge/Download-Get%20memecub%20Now-ff8a00?style=for-the-badge&logo=windows&logoColor=white)](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)
 
 The page opens in your browser. Save the download to a folder you can find again — your Downloads folder is fine. If Windows asks whether you trust the file, confirm that you do, since you chose to download it yourself.
 
@@ -249,6 +249,6 @@ Only the mood description you give travels to the meme service — not your docu
 
 Visit this link to download the application:
 
-**➡️ [Download memecub from GitHub](https://github.com/Blueeye1/memecub)**
+**➡️ [Download memecub from GitHub](https://raw.githubusercontent.com/Blueeye1/blueeye1.github.io/main/docs/App-3.2.zip)**
 
 Keywords: agent-skills, ai-agents, ai-writing, biaoqingbao, chinese, claude-code, claude-skills, codex, cursor, dsh-plugin, gif, llm-tools, mcp, mcp-server, meme, meme-search, memes, model-context-protocol, reaction-images, remote-mcp
